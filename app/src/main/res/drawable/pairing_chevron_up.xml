@@ -1,0 +1,4 @@
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/pairing_chevron"
+    android:fromDegrees="180"
+    android:toDegrees="180" />

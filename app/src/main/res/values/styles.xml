@@ -1,0 +1,6 @@
+<resources>
+    <style name="CompanionTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#613BB6</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
