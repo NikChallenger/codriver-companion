@@ -1,0 +1,13 @@
+<resources>
+    <color name="pairing_surface">#19151F</color>
+    <color name="pairing_text">#F4EDF9</color>
+    <color name="pairing_muted">#CFC2DB</color>
+    <color name="pairing_row">#2B2337</color>
+    <color name="pairing_divider">#3F354B</color>
+    <color name="pairing_accent">#DDBEFF</color>
+    <color name="pairing_unsent_background">#2B2731</color>
+    <color name="pairing_unsent_text">#D1C9D8</color>
+    <color name="pairing_sent_background">#203E35</color>
+    <color name="pairing_sent_text">#A1E6BF</color>
+    <color name="pairing_notice_background">#241D2E</color>
+</resources>

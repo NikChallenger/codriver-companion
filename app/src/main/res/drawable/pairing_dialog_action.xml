@@ -1,0 +1,12 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/pairing_muted">
+    <item>
+        <inset android:insetTop="2dp" android:insetBottom="2dp">
+            <shape>
+                <solid android:color="@color/pairing_accent" />
+                <corners android:radius="48dp" />
+                <padding android:left="14dp" android:right="14dp" />
+            </shape>
+        </inset>
+    </item>
+</ripple>

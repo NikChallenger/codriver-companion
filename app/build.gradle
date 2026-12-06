@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.codriver.companion'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'dev.codriver.callbackprobe'
+        minSdk 34
+        targetSdk 37
+        versionCode 3
+        versionName '0.1.0-dev'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType('debug')) { variant ->
+        variant.applicationId.set('dev.codriver.companion')
+    }
+}

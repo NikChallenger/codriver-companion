@@ -1,0 +1,127 @@
+name: Prepare APK release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    if: github.repository == 'NikChallenger/codriver-companion'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      branch: ${{ steps.pr.outputs.branch }}
+    steps:
+      - name: Identify the merged release pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          candidates=$(gh api --paginate --slurp "$api/commits/$GITHUB_SHA/pulls?per_page=100")
+          number=$(jq -r --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '
+            [.[][] | select(.base.ref == "main" and .head.repo.full_name == $repo and
+             (.head.ref | startswith("release/")) and .merge_commit_sha == $sha and .merged_at != null)] |
+            if length <= 1 then .[0].number // empty else error("Multiple release pull requests") end
+          ' <<< "$candidates")
+          if [[ -z "$number" ]]; then
+            echo 'No merged release pull request matches this revision.'
+            exit 0
+          fi
+          pr=$(gh api "$api/pulls/$number")
+          if ! jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" '.merged and .merged_by.login == $owner' <<< "$pr" >/dev/null; then
+            echo 'The repository owner must merge the release pull request.' >&2
+            exit 1
+          fi
+          branch=$(jq -er '.head.ref' <<< "$pr")
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: source
+    if: needs.source.outputs.branch != ''
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
+    steps:
+      - name: Check out the merged commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0' 'build-tools;37.0.0'
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify and stage the APK
+        id: apk
+        env:
+          SOURCE_BRANCH: ${{ needs.source.outputs.branch }}
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$tools/apksigner" verify "$apk"
+          badging=$("$tools/aapt" dump badging "$apk")
+          package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+          version=$(sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          if [[ "$package" != 'dev.codriver.companion' || ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ||
+                "$SOURCE_BRANCH" != "release/$version" ]] ||
+             ! grep -qx 'application-debuggable' <<< "$badging" ||
+             ! grep -qx "sdkVersion:'34'" <<< "$badging"; then
+            echo 'Unexpected APK package, release branch, SDK level, or debug flag.' >&2
+            exit 1
+          fi
+          test -s "docs/releases/$version.md"
+          mkdir -p dist
+          cp "$apk" "dist/codriver-companion-$version.apk"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Store the verified APK for the release job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-debug-apk
+          path: dist/*.apk
+          if-no-files-found: error
+          overwrite: true
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: draft-apk-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the merged commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download the verified APK
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-debug-apk
+          path: dist
+
+      - name: Create or finish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: bash scripts/create-draft-release.sh "$GITHUB_REPOSITORY" "$RELEASE_VERSION"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <TextView
+        android:id="@+id/pairing_dialog_vault"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:textColor="@color/pairing_muted"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/pairing_dialog_fingerprint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/pairing_status_row"
+        android:fontFamily="monospace"
+        android:padding="12dp"
+        android:textColor="@color/pairing_text"
+        android:textSize="14sp" />
+</LinearLayout>

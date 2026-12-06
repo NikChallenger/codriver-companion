@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">CoDriver Companion</string>
+    <string name="pairing_status_unsent">Pairing key not sent</string>
+    <string name="pairing_status_sent">Pairing key sent</string>
+    <string name="pairing_help">How to pair</string>
+    <string name="pairing_help_collapsed">Collapsed</string>
+    <string name="pairing_help_expanded">Expanded</string>
+    <string name="pairing_steps">1. In Obsidian, open CoDriver settings and go to <b>Providers</b>. Select <b>ChatGPT Subscription</b>, then tap <b>Pair Companion</b>.\n\n2. Tap <b>Open CoDriver Companion</b>. Companion displays the key fingerprint. Tap <b>Send public key</b> to send the key and return to CoDriver.\n\n3. In CoDriver, check that the fingerprint matches the one you saw in Companion and confirm pairing.\n\n4. Tap <b>Sign in with ChatGPT</b>.</string>
+    <string name="pairing_after_sign_in_title">After signing in to ChatGPT</string>
+    <string name="pairing_after_sign_in_body">Once your ChatGPT subscription is connected in CoDriver, you can uninstall Companion and keep using ChatGPT in CoDriver.\n\nIf CoDriver asks you to sign in again, reinstall and re-pair Companion.</string>
+    <string name="view_pairing_fingerprint">View pairing fingerprint</string>
+    <string name="key_fingerprint">Key fingerprint</string>
+    <string name="pairing_vault">Vault: %1$s</string>
+    <string name="add_vault">Add vault</string>
+    <string name="add_vault_details">Add %1$s to the vaults you can open from Companion?</string>
+    <string name="add_vault_confirm">Add vault</string>
+    <string name="open_without_adding">Open without adding</string>
+    <string name="vault_list_full">The vault list is full.</string>
+    <string name="send_public_key">Send public key</string>
+    <string name="pairing_unavailable">Pairing is unavailable on this device.</string>
+    <string name="waiting">Waiting for sign-in</string>
+    <string name="cancel">Cancel sign-in</string>
+    <string name="obsidian_unavailable">Obsidian is unavailable.</string>
+</resources>

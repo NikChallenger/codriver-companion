@@ -1,0 +1,5 @@
+<resources>
+    <style name="CompanionTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#CBB2FF</item>
+    </style>
+</resources>
